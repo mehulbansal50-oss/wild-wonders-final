@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wild Wonders — Mini Zoos & Management</title>
+  <meta name="description" content="Wild Wonders - A simple zoo / mini-zoo info & ticketing site built with HTML, CSS and JavaScript (single-file)."/>
+  <style>
+    :root{--accent:#2c7a7b;--muted:#6b7280;--bg:#f7f7fb;--card:#ffffff}
+    *{box-sizing:border-box}
+    body{font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:#0f172a}
+    header{background:linear-gradient(180deg,var(--accent),#1f5f60);color:#fff;padding:22px 18px}
+    .container{max-width:1100px;margin:0 auto;padding:18px}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand .logo{width:48px;height:48px;border-radius:8px;background:#fff9;display:grid;place-items:center;font-weight:700;color:var(--accent)}
+    nav a{color:#fff;text-decoration:none;margin-left:8px}
+    .hero{padding:36px 0;display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+    .hero-left{flex:1;min-width:260px}
+    .hero h1{font-size:28px;margin:0 0 10px}
+    .hero p{color:#e6f6f6;max-width:60ch}
+    .btn{background:#fff;color:var(--accent);padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+    main{padding:28px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(12,15,22,0.06)}
+    .card img{width:100%;height:150px;object-fit:cover;border-radius:8px}
+    .muted{color:var(--muted)}
+    .small{font-size:14px}
+    footer{padding:28px 0;color:var(--muted)}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal{background:#fff;max-width:720px;width:100%;border-radius:10px;padding:18px}
+    .form-row{display:flex;gap:8px}
+    input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ee}
+
+    /* simple responsive tweaks */
+    @media(min-width:900px){.hero h1{font-size:36px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand">
+          <div class="logo">WW</div>
+          <div>
+            <div style="font-weight:700">Wild Wonders</div>
+            <div class="small muted">Mini Zoos & Management</div>
+          </div>
+        </div>
+        <div>
+          <a href="#zoos">Zoos</a>
+          <a href="#animals">Animals</a>
+          <a href="#tickets">Tickets</a>
+          <a href="#contact">Contact</a>
+          <button id="adminBtn" class="btn" style="margin-left:12px">Admin</button>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <div class="hero-left">
+          <h1>Welcome to Wild Wonders — Mini Zoos of your region</h1>
+          <p>Explore mini-zoos, view animals & species details, and book your visit online — a compact, responsive demo inspired by official forest/mini-zoo pages.</p>
+          <div style="margin-top:12px">
+            <button class="btn" id="viewZoos">View Mini Zoos</button>
+            <button class="btn" id="bookTicket" style="margin-left:8px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.18)">Book Ticket</button>
+          </div>
+        </div>
+        <div style="flex:0 0 320px">
+          <div class="card">
+            <img src="https://images.unsplash.com/photo-1470167290877-7d69c35b9e00?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=1d0eb0a7278a0b7d5f0e9b4d8a7f2f0a" alt="zoo"/>
+            <div style="padding-top:8px">
+              <strong>Featured: Green Park Mini Zoo</strong>
+              <div class="small muted">Open: 9:00 AM — 5:00 PM • Tickets from ₹50</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="zoos" class="card" style="margin-bottom:18px">
+      <h2>Mini Zoos</h2>
+      <p class="muted small">A listing of mini-zoos with quick info. Click a zoo to view animals and local details.</p>
+      <div id="zoosList" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <section id="animals" class="card" style="margin-bottom:18px">
+      <h2>Animals Gallery</h2>
+      <p class="muted small">Browse animals across our mini-zoos. Click a card for feeding time and health notes.</p>
+      <div id="animalsList" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <section id="tickets" class="card" style="margin-bottom:18px">
+      <h2>Book Tickets</h2>
+      <p class="muted small">Simple booking form that stores reservations in your browser (demo). Replace with server API for production.</p>
+      <form id="ticketForm" style="display:grid;gap:10px;max-width:600px;margin-top:12px">
+        <div class="form-row">
+          <input type="text" id="visitorName" placeholder="Visitor name" required />
+          <input type="email" id="visitorEmail" placeholder="Email" required />
+        </div>
+        <div class="form-row">
+          <input type="date" id="visitDate" required />
+          <select id="slot">
+            <option value="09:00">09:00 — 11:00</option>
+            <option value="11:30">11:30 — 13:30</option>
+            <option value="14:00">14:00 — 16:00</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input type="number" id="qty" min="1" value="1"/>
+          <input type="text" id="zooSelect" placeholder="Select mini zoo (click a zoo)"/>
+        </div>
+        <div>
+          <button class="btn" type="submit">Reserve</button>
+        </div>
+      </form>
+      <div style="margin-top:12px">
+        <strong>Saved Reservations (browser)</strong>
+        <div id="reservations" class="muted small" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="card">
+      <h2>Contact & Info</h2>
+      <p class="muted small">This demo is built for the MCA project "Wild Wonders". For production, integrate with a server (Node/Express + MySQL) and add authentication, payment and reporting modules.</p>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div class="small muted">© Wild Wonders — Demo • Built with HTML, CSS & JavaScript • Inspired by official forest mini-zoo pages.</div>
+  </footer>
+
+  <!-- Modal containers -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-hidden="true">
+    <div class="modal" role="document">
+      <div id="modalContent"></div>
+      <div style="text-align:right;margin-top:12px">
+        <button id="closeModal" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample data (you can replace with API calls / server data)
+    const zoos = [
+    //   {id:1,name:'Green Park Mini Zoo',location:'Sector 12',img:'https://images.unsplash.com/photo-1501706362039-c6e8099e8af1?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=6b2b9b1f7fbe2b5f60c4b6cdf1ab8f5a',open:'9:00-17:00',ticket:50},
+    //   {id:2,name:'Riverbank Rescue Park',location:'Riverside',img:'https://images.unsplash.com/photo-1500835556837-99ac94a94552?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=9b8af6f2c5941c7a6a8b7f6c3a4a3d1e',open:'10:00-18:00',ticket:60},
+    //   {id:3,name:'Hill View Mini Zoo',location:'Hilltop',img:'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=1c9d0f0d3f6c3d1b6f5c3d0b1a2e3f4a',open:'8:30-16:30',ticket:40}
+    
+    ];
+
+    const animals = [
+    //   {id:1,name:'Indian Peafowl',species:'Pavo cristatus',zooId:1,img:'https://images.unsplash.com/photo-1601758123927-19a38a9f7f1e?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcd',feeding:'10:00 AM',health:'Good'},
+    //   {id:2,name:'Asiatic Lion (demo)',species:'Panthera leo persica',zooId:2,img:'https://images.unsplash.com/photo-1546182990-dffeafbe841d?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=dcba',feeding:'14:00 PM',health:'Under observation'},
+    //   {id:3,name:'Indian Star Tortoise',species:'Geochelone elegans',zooId:3,img:'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=ef12',feeding:'09:00 AM',health:'Good'}
+    
+    ];
+
+    // --- render lists ---
+    function renderZoos(){
+      const container = document.getElementById('zoosList');
+      container.innerHTML='';
+      zoos.forEach(z=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML=`
+          <img src="${z.img}" alt="${z.name}"/>
+          <div style="padding-top:8px">
+            <strong>${z.name}</strong>
+            <div class="small muted">${z.location} • Open: ${z.opening_hours}</div>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button class="btn" onclick="viewZoo(${z.id})">View</button>
+              <button class="btn" style="background:var(--accent);color:#fff" onclick="prefillZoo('${z.name}')">Book</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function renderAnimals(){
+      const container = document.getElementById('animalsList');
+      container.innerHTML='';
+      animals.forEach(a=>{
+        const z = zoos.find(x=>x.id===a.zoo_id) || {name:'Unknown'};
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML=`
+          <img src="${a.img}" alt="${a.name}"/>
+          <div style="padding-top:8px">
+            <strong>${a.name}</strong>
+            <div class="small muted">${a.species} • ${z.name}</div>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button class="btn" onclick='showAnimal(${JSON.stringify(a)})'>Details</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    // --- modal helpers ---
+    const modal = document.getElementById('modalBackdrop');
+    const modalContent = document.getElementById('modalContent');
+    document.getElementById('closeModal').addEventListener('click',closeModal);
+    function openModal(html){ modalContent.innerHTML = html; modal.style.display='flex'; modal.setAttribute('aria-hidden','false'); }
+    function closeModal(){ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); }
+
+    function viewZoo(id){
+      const z = zoos.find(x=>x.id===id);
+      openModal(`
+        <h3>${z.name}</h3>
+        <p class=\"muted small\">${z.location} • Open: ${z.opening_hours} • Ticket: ₹${z.ticket_price}</p>
+        <p class=\"small muted\">Animals at this zoo:</p>
+        <ul>${animals.filter(a=>a.zoo_id===z.id).map(a=>`<li>${a.name} — ${a.species} (Feed: ${a.feeding})</li>`).join('')}</ul>
+      `);
+    }
+
+    function showAnimal(a){
+      openModal(`
+        <h3>${a.name}</h3>
+        <p class=\"small muted\">${a.species}</p>
+        <img src=\"${a.img}\" style=\"width:100%;height:200px;object-fit:cover;border-radius:8px;margin-top:8px\" />
+        <p class=\"muted small\">Feeding time: ${a.feeding_time} • Health: ${a.health_status}</p>
+      `);
+    }
+
+    function prefillZoo(name){ document.getElementById('zooSelect').value = name; window.location.hash='#tickets'; }
+
+    // --- ticket booking (demo) ---
+    const storageKey = 'ww_reservations_v1';
+    function loadReservations(){
+      const raw = localStorage.getItem(storageKey); return raw? JSON.parse(raw):[];
+    }
+    function saveReservations(list){ localStorage.setItem(storageKey,JSON.stringify(list)); }
+
+    function renderReservations(){
+      const list = loadReservations();
+      const el = document.getElementById('reservations');
+      if(list.length===0){ el.textContent='No reservations yet.'; return }
+      el.innerHTML = '<ol>'+list.map(r=>`<li>${r.name} — ${r.qty} seat(s) on ${r.date} at ${r.slot} • ${r.zoo}</li>`).join('')+'</ol>';
+    }
+
+    document.getElementById('ticketForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  const payload = {
+    name: document.getElementById('visitorName').value.trim(),
+    email: document.getElementById('visitorEmail').value.trim(),
+    date: document.getElementById('visitDate').value,
+    slot: document.getElementById('slot').value,
+    qty: parseInt(document.getElementById('qty').value),
+    zoo: document.getElementById('zooSelect').value || 'Any Mini Zoo'
+  };
+  
+  try {
+    await fetch('http://localhost:4000/api/reservations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    alert('Reservation saved');
+    renderReservations();
+    this.reset();
+  } catch (err) {
+    alert('Failed to save reservation: ' + err.message);
+  }
+});
+
+
+    // --- admin demo (simple password) ---
+    document.getElementById('adminBtn').addEventListener('click',()=>{
+      openModal(`
+        <h3>Admin Login (demo)</h3>
+        <p class=\"small muted\">Use password: admin123</p>
+        <input id=\"adminPass\" type=\"password\" placeholder=\"Password\" />
+        <div style=\"margin-top:8px;text-align:right\"><button class=\"btn\" onclick=\"adminLogin()\">Login</button></div>
+      `);
+    });
+
+    window.adminLogin = function(){
+      const v = document.getElementById('adminPass').value;
+      if(v==='admin123'){
+        openModal(`<h3>Admin Dashboard (demo)</h3>
+          <p class=\"muted small\">Manage animals and view reservations (stored in browser)</p>
+          <div style=\"display:grid;gap:8px;max-height:320px;overflow:auto;\">${renderAdminPanelHtml()}</div>
+          <div style=\"margin-top:8px;text-align:right\"><button class=\"btn\" onclick=\"closeModal()\">Close</button></div>
+        `);
+      } else alert('Wrong password');
+    }
+
+    function renderAdminPanelHtml(){
+      const res = loadReservations();
+      const animalRows = animals.map(a=>`<div style=\"padding:8px;border-bottom:1px solid #f0f0f0\">${a.name} — ${a.species} <button style=\"float:right\" onclick=\"removeAnimal(${a.id})\">Remove</button></div>`).join('');
+      const resHtml = res.length?res.map(r=>`<div style=\"padding:8px;border-bottom:1px solid #f7f7f7\">${r.name} • ${r.date} • ${r.zoo}</div>`).join(''):'<div class=\"muted small\">No reservations</div>';
+      return `<h4>Animals</h4>${animalRows}<h4 style=\"margin-top:12px\">Reservations</h4>${resHtml}`;
+    }
+
+    window.removeAnimal = function(id){
+      const idx = animals.findIndex(a=>a.id===id); if(idx>=0){ animals.splice(idx,1); renderAnimals(); alert('Removed (demo). For production, update DB.'); }
+    }
+
+    // small helpers
+    document.getElementById('viewZoos').addEventListener('click',()=>{ window.location.hash='#zoos'; document.getElementById('zoosList').scrollIntoView({behavior:'smooth'}); });
+    document.getElementById('bookTicket').addEventListener('click',()=>{ window.location.hash='#tickets'; document.getElementById('visitorName').focus(); });
+
+    async function fetchZoos() {
+  try {
+    const res = await fetch("http://localhost:4000/api/zoos");
+    const data = await res.json();
+    zoos.length = 0;
+    zoos.push(...data);
+    renderZoos();
+  } catch (err) {
+    console.error("Failed to fetch zoos:", err);
+  }
+}
+
+async function fetchAnimals() {
+  try {
+    const res = await fetch("http://localhost:4000/api/animals");
+    const data = await res.json();
+    animals.length = 0;
+    animals.push(...data);
+    renderAnimals();
+  } catch (err) {
+    console.error("Failed to fetch animals:", err);
+  }
+}
+
+
+    // init
+    fetchZoos();
+fetchAnimals();
+renderReservations();
+
+  </script>
+</body>
+</html>
+
+<!-- Backend & Deployment Additions (Server, DB schema, README) -->
+
+# Backend: server.js (Node + Express)
+
+```js
+// server.js
+const express = require('express');
+const cors = require('cors');
+const mysql = require('mysql2/promise');
+require('dotenv').config();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASS || '',
+  database: process.env.DB_NAME || 'wild_wonders',
+  waitForConnections: true,
+  connectionLimit: 10,
+});
+
+app.get('/api/zoos', async (req, res) => {
+  const [rows] = await pool.query('SELECT * FROM zoos ORDER BY id');
+  res.json(rows);
+});
+
+app.get('/api/animals', async (req, res) => {
+  const [rows] = await pool.query('SELECT * FROM animals ORDER BY id');
+  res.json(rows);
+});
+
+app.get('/api/reservations', async (req, res) => {
+  const [rows] = await pool.query('SELECT * FROM reservations ORDER BY created_at DESC');
+  res.json(rows);
+});
+
+app.post('/api/reservations', async (req, res) => {
+  const { name, email, date, slot, qty, zoo } = req.body;
+  if(!name || !email || !date) return res.status(400).json({ error: 'Missing fields' });
+  const [result] = await pool.query('INSERT INTO reservations (name,email,visit_date,slot,qty,zoo) VALUES (?,?,?,?,?,?)', [name,email,date,slot,qty,zoo]);
+  const [rows] = await pool.query('SELECT * FROM reservations WHERE id = ?', [result.insertId]);
+  res.status(201).json(rows[0]);
+});
+
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, ()=> console.log(`Server listening on ${PORT}`));
+```
+
+# package.json
+
+```json
+{
+  "name": "wild-wonders-server",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^4.18.2",
+    "mysql2": "^3.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  }
+}
+```
+
+# .env example
+
+```
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=1234567890
+DB_NAME=wild_wonders
+PORT=4000
+```
+
+# SQL schema: wild_wonders_schema.sql
+
+```sql
+
+```
+
+# README: How to run locally
+
+1. Install Node.js (v16+) and MySQL.
+2. Create a new folder `server` and add `server.js`, `package.json` and `.env` (use the example above).
+3. Import the SQL file (`wild_wonders_schema.sql`) into your MySQL (via MySQL Workbench or `mysql` CLI):
+   ```bash
+   mysql -u root -p < wild_wonders_schema.sql
+   ```
+4. Install dependencies and start server:
+   ```bash
+   cd server
+   npm install
+   npm run dev   # or npm start
+   ```
+5. Server will run at http://localhost:4000. Endpoints:
+   - GET /api/zoos
+   - GET /api/animals
+   - GET /api/reservations
+   - POST /api/reservations  { name,email,date,slot,qty,zoo }
+
+# Quick frontend adjustments (index.html)
+
+- Replace the demo arrays (`zoos` and `animals`) with fetch calls to the API. Example (in your index.html script):
+
+```js
+async function fetchZoos(){
+  const res = await fetch('http://localhost:4000/api/zoos');
+  const data = await res.json();
+  zoos.length = 0; zoos.push(...data);
+  renderZoos();
+}
+
+async function fetchAnimals(){
+  const res = await fetch('http://localhost:4000/api/animals');
+  const data = await res.json();
+  animals.length = 0; animals.push(...data);
+  renderAnimals();
+}
+
+// call these on init instead of renderZoos/renderAnimals
+fetchZoos(); fetchAnimals(); renderReservations();
+```
+
+- For ticket booking, submit the form to `/api/reservations` with `fetch` POST and update UI on success.
+
+# Git & Deploy tips
+
+- Commit files and push to your GitHub repo.
+- For frontend-only hosting: use GitHub Pages.
+- For full-stack deploy: host server on Render / Railway / Heroku, and frontend on GitHub Pages or Netlify; update API origin accordingly and enable CORS.
+
+---
+
+End of additions.
+</html>
